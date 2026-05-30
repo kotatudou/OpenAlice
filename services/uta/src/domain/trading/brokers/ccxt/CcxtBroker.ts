@@ -432,12 +432,12 @@ export class CcxtBroker implements IBroker<CcxtBrokerMeta> {
       const params: Record<string, unknown> = { ...extraParams }
 
       if (tpsl?.takeProfit) {
-        params.takeProfit = { triggerPrice: parseFloat(tpsl.takeProfit.price) }
+        params.takeProfit = { triggerPrice: Number(tpsl.takeProfit.price) }
       }
       if (tpsl?.stopLoss) {
         params.stopLoss = {
-          triggerPrice: parseFloat(tpsl.stopLoss.price),
-          ...(tpsl.stopLoss.limitPrice && { price: parseFloat(tpsl.stopLoss.limitPrice) }),
+          triggerPrice: Number(tpsl.stopLoss.price),
+          ...(tpsl.stopLoss.limitPrice && { price: Number(tpsl.stopLoss.limitPrice) }),
         }
       }
 
@@ -450,8 +450,8 @@ export class CcxtBroker implements IBroker<CcxtBrokerMeta> {
 
       const placeOverride = this.overrides.placeOrder
       const ccxtOrder = placeOverride
-        ? await placeOverride(this.exchange, ccxtSymbol, ccxtOrderType, side, parseFloat(size), refPrice, params, defaultPlaceOrder)
-        : await defaultPlaceOrder(this.exchange, ccxtSymbol, ccxtOrderType, side, parseFloat(size), refPrice, params)
+        ? await placeOverride(this.exchange, ccxtSymbol, ccxtOrderType, side, Number(size), refPrice, params, defaultPlaceOrder)
+        : await defaultPlaceOrder(this.exchange, ccxtSymbol, ccxtOrderType, side, Number(size), refPrice, params)
 
       // Cache orderId → symbol
       if (ccxtOrder.id) {

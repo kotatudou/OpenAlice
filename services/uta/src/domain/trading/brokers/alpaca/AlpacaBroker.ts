@@ -279,12 +279,12 @@ export class AlpacaBroker implements IBroker {
       if (tpsl?.takeProfit || tpsl?.stopLoss) {
         alpacaOrder.order_class = 'bracket'
         if (tpsl.takeProfit) {
-          alpacaOrder.take_profit = { limit_price: parseFloat(tpsl.takeProfit.price) }
+          alpacaOrder.take_profit = { limit_price: tpsl.takeProfit.price }
         }
         if (tpsl.stopLoss) {
           alpacaOrder.stop_loss = {
-            stop_price: parseFloat(tpsl.stopLoss.price),
-            ...(tpsl.stopLoss.limitPrice && { limit_price: parseFloat(tpsl.stopLoss.limitPrice) }),
+            stop_price: tpsl.stopLoss.price,
+            ...(tpsl.stopLoss.limitPrice && { limit_price: tpsl.stopLoss.limitPrice }),
           }
         }
       }

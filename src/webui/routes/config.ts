@@ -13,6 +13,20 @@ interface ConfigRouteOpts {
   onConnectorsChange?: () => Promise<void>
 }
 
+const SENSITIVE = /key|secret|password|token/i
+
+function maskSecrets<T extends Record<string, unknown>>(obj: T): T {
+  const result = { ...obj }
+  for (const [k, v] of Object.entries(result)) {
+    if (typeof v === 'string' && v.length > 0 && SENSITIVE.test(k)) {
+      ;(result as Record<string, unknown>)[k] = v.length <= 4 ? '****' : '****' + v.slice(-4)
+    } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+      ;(result as Record<string, unknown>)[k] = maskSecrets(v as Record<string, unknown>)
+    }
+  }
+  return result
+}
+
 /** Config routes: GET /, PUT /:section, profile CRUD, presets, test */
 export function createConfigRoutes(opts?: ConfigRouteOpts) {
   const app = new Hono()
@@ -20,7 +34,7 @@ export function createConfigRoutes(opts?: ConfigRouteOpts) {
   app.get('/', async (c) => {
     try {
       const config = await loadConfig()
-      return c.json(config)
+      return c.json(maskSecrets(config as unknown as Record<string, unknown>))
     } catch (err) {
       return c.json({ error: String(err) }, 500)
     }
@@ -33,8 +47,8 @@ export function createConfigRoutes(opts?: ConfigRouteOpts) {
     try {
       const config = await readAIProviderConfig()
       return c.json({
-        profiles: config.profiles,
-        credentials: config.credentials,
+        profiles: maskSecrets(config.profiles as unknown as Record<string, unknown>),
+        credentials: maskSecrets(config.credentials as unknown as Record<string, unknown>),
         activeProfile: config.activeProfile,
       })
     } catch (err) {
